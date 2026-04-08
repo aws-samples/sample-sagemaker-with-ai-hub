@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/awslabs/automated-security-helper/refs/heads/main/automated_security_helper/schemas/AshConfig.json
+project_name: ash-scan
+global_settings:
+  severity_threshold: MEDIUM
+  ignore_paths:
+    - path: 'ash-output/'
+      reason: 'ASH scan output directory'
+  suppressions:
+    - rule_id: 'SECRET-BASE64-HIGH-ENTROPY-STRING'
+      path: '*.ipynb'
+      reason: 'False positive - base64 encoded image data in notebook cell outputs'
+    - rule_id: 'SECRET-SECRET-KEYWORD'
+      path: '*.ipynb'
+      reason: 'False positive - QUALCOMM_SECRET_NAME is a Secrets Manager key name, not a secret value'
+    - rule_id: 'SECRET-SECRET-KEYWORD'
+      path: 'NOTEBOOK_SETUP.md'
+      reason: 'False positive - placeholder token in documentation example'
+    - rule_id: 'SECRET-HEX-HIGH-ENTROPY-STRING'
+      path: '.secrets.baseline'
+      reason: 'False positive - detect-secrets baseline file contains hashes not secrets'
+    - rule_id: 'SECRET-SECRET-KEYWORD'
+      path: '.secrets.baseline'
+      reason: 'False positive - detect-secrets baseline file contains hashes not secrets'
+
+scanners:
+  detect-secrets:
+    enabled: true
+    options:
+      exclude_files:
+        - 'ash-output/.*'
+        - '\.secrets\.baseline'
