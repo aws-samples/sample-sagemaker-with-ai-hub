@@ -44,12 +44,20 @@ qc-edge-hub/
 
 ## Prerequisites
 
-- Node.js 18+ and npm
-- AWS Account (for deployment)
-- AWS CLI configured (for S3 deployment)
-- access to Qualcomm AI Hub with a [Qualcomm ID](https:​/​/​workbench.aihub.qualcomm.com/​signup)
+### AWS Infrastructure
 
-For local development, only Node.js and npm are required. [Qualcomm AI Hub's getting started docuemntation](https://aihub.qualcomm.com/get-started#workbench) covers account setup and API token configuration.
+Before running this sample you need:
+
+- An **AWS account** with access to the following services:
+  - Amazon SageMaker
+  - Amazon S3
+  - AWS Secrets Manager (for storing the Qualcomm AI Hub API token)
+
+- An **S3 bucket** for storing training data and model artifacts
+
+- An **IAM role** for SageMaker with permissions to access S3, SageMaker, Secrets Manager, ECR, and CloudWatch Logs
+
+For local development of the web app only, Node.js and npm are sufficient.
 
 ## Getting Started
 
@@ -166,6 +174,34 @@ VITE_API_BASE_URL=https://api.example.com
 # Feature flags
 VITE_ENABLE_ANALYTICS=false
 ```
+
+## Cleanup
+
+To avoid ongoing AWS charges, delete the following resources when you're done:
+
+**SageMaker Endpoints** (most important — these incur hourly costs while running):
+```bash
+aws sagemaker delete-endpoint --endpoint-name YOUR_PRETRAINED_ENDPOINT_NAME
+aws sagemaker delete-endpoint --endpoint-name YOUR_FINETUNED_ENDPOINT_NAME
+```
+
+**SageMaker Endpoint Configs and Models:**
+```bash
+aws sagemaker delete-endpoint-config --endpoint-config-name YOUR_ENDPOINT_CONFIG_NAME
+aws sagemaker delete-model --model-name YOUR_MODEL_NAME
+```
+
+**S3 Data** (if no longer needed):
+```bash
+aws s3 rm s3://your-bucket-name/your-prefix/ --recursive
+```
+
+**Secrets Manager:**
+```bash
+aws secretsmanager delete-secret --secret-id qualcomm-ai-hub-api-key --force-delete-without-recovery
+```
+
+The notebooks also include a cleanup cell at the end that automates this.
 
 ## Contributing
 
